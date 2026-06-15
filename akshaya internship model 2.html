@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced To-Do App</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  transition: 0.3s;
+}
+
+.dark {
+  background: #1e1e2f;
+}
+
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 370px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.dark .container {
+  background: #2c2c3e;
+  color: white;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+input, select {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.input-section {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+button {
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  background: #667eea;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+ul {
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+li {
+  background: #f5f5f5;
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dark li {
+  background: #3a3a50;
+}
+
+.task-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.completed {
+  text-decoration: line-through;
+  color: gray;
+}
+
+.high { border-left: 5px solid red; }
+.medium { border-left: 5px solid orange; }
+.low { border-left: 5px solid green; }
+
+.small {
+  font-size: 12px;
+  color: gray;
+}
+
+.delete-btn {
+  background: red;
+  font-size: 12px;
+}
+
+.footer {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>✨ To-Do App</h2>
+
+  <div class="top-bar">
+    <input type="text" id="search" placeholder="Search..." onkeyup="searchTask()">
+    <button onclick="toggleDark()">🌙</button>
+  </div>
+
+  <div class="input-section">
+    <input type="text" id="taskInput" placeholder="Task">
+    <input type="date" id="dateInput">
+    <select id="priority">
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
+    <button onclick="addTask()">Add</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <div class="footer">
+    Tasks left: <span id="count">0</span>
+  </div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function addTask() {
+  let text = document.getElementById("taskInput").value;
+  let date = document.getElementById("dateInput").value;
+  let priority = document.getElementById("priority").value;
+
+  if (text === "") return;
+
+  tasks.push({ text, date, priority, done: false });
+  saveAndRender();
+}
+
+function saveAndRender() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  render();
+}
+
+function render() {
+  let list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  let count = 0;
+
+  tasks.forEach((task, index) => {
+    let li = document.createElement("li");
+    li.className = task.priority;
+
+    let top = document.createElement("div");
+    top.className = "task-top";
+
+    let left = document.createElement("div");
+
+    let checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.done;
+
+    checkbox.onclick = () => {
+      task.done = !task.done;
+      saveAndRender();
+    };
+
+    let span = document.createElement("span");
+    span.textContent = " " + task.text;
+    if (task.done) span.classList.add("completed");
+
+    left.appendChild(checkbox);
+    left.appendChild(span);
+
+    let del = document.createElement("button");
+    del.textContent = "Delete";
+    del.className = "delete-btn";
+    del.onclick = () => {
+      tasks.splice(index, 1);
+      saveAndRender();
+    };
+
+    top.appendChild(left);
+    top.appendChild(del);
+
+    let small = document.createElement("div");
+    small.className = "small";
+    small.textContent = task.date ? "Due: " + task.date : "";
+
+    li.appendChild(top);
+    li.appendChild(small);
+
+    list.appendChild(li);
+
+    if (!task.done) count++;
+  });
+
+  document.getElementById("count").textContent = count;
+}
+
+function searchTask() {
+  let value = document.getElementById("search").value.toLowerCase();
+  let items = document.querySelectorAll("li");
+
+  items.forEach(li => {
+    let text = li.innerText.toLowerCase();
+    li.style.display = text.includes(value) ? "" : "none";
+  });
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+render();
+</script>
+
+</body>
+</html>
